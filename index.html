@@ -71,7 +71,7 @@
   document.getElementById('yr').textContent = new Date().getFullYear();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.getElementById('ink');
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'low-power' });
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
   if (!gl) { document.body.classList.add('nogl'); document.getElementById('hint').hidden = true; return; }
 
   /* ---------------- shaders ---------------- */
@@ -85,7 +85,7 @@
     float fbm3(vec2 p){ float s = 0., a = .5;
       for (int i = 0; i < 3; i++){ s += a*noise(p); p = p*2.03 + vec2(17.1, 9.2); a *= .5; } return s/.875; }`;
 
-  // one quad per drop; draws the multiply factor of the ink
+  // one quad per drop; writes pigment density, which adds up like layered watercolour glazes
   const VS_DROP = `
     attribute vec2 a; uniform vec2 uC, uRes; uniform float uHalf; varying vec2 vP;
     void main(){ vP = uC + a*uHalf; vec2 c = vP/uRes*2.-1.; gl_Position = vec4(c.x, -c.y, 0, 1); }`;
@@ -112,8 +112,9 @@
       float back = smoothstep(.5, .78, fbm3(q*2.3 + 9.)); // pale back-runs
       float dens = uInk*(.2 + .34*halo)*(.72 + .56*gran)*(1. - .5*back*(1. - halo));
       dens = clamp(dens*inside*uFade, 0., 1.);
-      vec3 c = mix(vec3(1.), uCol, dens) * mix(vec3(1.), uCol*uCol, clamp(rim*uRim*inside*uFade, 0., 1.));
-      gl_FragColor = vec4(c, 1.);
+      float rimT = clamp(rim*uRim*inside*uFade, 0., 1.);
+      float amt = dens + 1.6*rimT;
+      gl_FragColor = vec4(uCol*amt/3. + (hash(gl_FragCoord.xy + uSeed) - .5)/255.*min(1., amt*30.), 1.);
     }`;
   const VS_FULL = `attribute vec2 a; varying vec2 vUv; void main(){ vUv = a*.5+.5; gl_Position = vec4(a, 0, 1); }`;
   const FS_COPY = `precision mediump float; uniform sampler2D uT; varying vec2 vUv; void main(){ gl_FragColor = texture2D(uT, vUv); }`;
@@ -124,7 +125,22 @@
       float g = fbm3(p*.55)*.55 + fbm3(p*.09)*.45;
       float mott = fbm3(p*.004);
       vec3 cream = vec3(.961, .945, .910);
-      gl_FragColor = vec4(cream*(.955 + .045*g)*(.985 + .03*mott), 1.);
+      gl_FragColor = vec4(cream*(.955 + .045*g)*(.985 + .03*mott), g);
+    }`;
+
+  // final image: light through paper and all pigment layers (Beer–Lambert), with a soft ceiling
+  // on density so heavy overlaps deepen into rich colour instead of going muddy or black
+  const FS_COMP = `
+    precision highp float;
+    uniform sampler2D uG, uA, uL; varying vec2 vUv;
+    void main(){
+      vec4 paper = texture2D(uG, vUv);
+      vec3 od = (texture2D(uA, vUv).rgb + texture2D(uL, vUv).rgb)*3.;
+      od *= 1.2 - .4*paper.a;                          // pigment settles into the paper grain
+      od -= .42*min(min(od.r, od.g), od.b);            // keep mixtures clean instead of grey
+      float m = max(max(od.r, od.g), od.b);
+      od *= 1.3*(1. - exp(-m/1.3))/max(m, 1e-4);       // soft ceiling, hue kept
+      gl_FragColor = vec4(paper.rgb*exp(-od), 1.);
     }`;
 
   // strokes: segments are written into a distance field with MAX blending (a smooth union),
@@ -161,8 +177,8 @@
       float back = smoothstep(.5, .78, fbm3(q*2.1 + 9.));
       float dens = (.2 + .34*halo)*(.72 + .56*gran)*(1. - .5*back*(1. - halo));
       dens = clamp(dens*inside, 0., 1.);
-      vec3 c = mix(vec3(1.), uCol, dens) * mix(vec3(1.), uCol*uCol, clamp(rim*.85*inside, 0., 1.));
-      gl_FragColor = vec4(c, 1.);
+      float amt = dens + 1.6*clamp(rim*.85*inside, 0., 1.);
+      gl_FragColor = vec4(uCol*amt/3. + (hash(gl_FragCoord.xy + uSeed) - .5)/255.*min(1., amt*30.), 1.);
     }`;
 
   function prog(vs, fs) {
@@ -179,7 +195,7 @@
   }
   let P;
   try { P = { drop: prog(VS_DROP, FS_DROP), copy: prog(VS_FULL, FS_COPY), paper: prog(VS_FULL, FS_PAPER),
-          seg: prog(VS_RECT, FS_SEG), stroke: prog(VS_RECT, FS_STROKE) };  }
+          seg: prog(VS_RECT, FS_SEG), stroke: prog(VS_RECT, FS_STROKE), comp: prog(VS_FULL, FS_COMP) };  }
   catch (e) { document.body.classList.add('nogl'); cv.remove(); document.getElementById('hint').hidden = true; return; }
 
   const MINMAX = gl.getExtension('EXT_blend_minmax');   // needed for strokes; clicks work without it
@@ -189,7 +205,7 @@
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   /* ---------------- paper (accumulated ink) ---------------- */
-  let W = 0, H = 0, DPR = 1, paper = null;
+  let W = 0, H = 0, DPR = 1, paper = null, grain = null, live = null;
   function makeTarget(w, h) {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -201,10 +217,23 @@
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     return { tex, fb, w, h };
   }
-  function freshPaper(t) {
+  function drawGrain(t) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.w, t.h);
     gl.disable(gl.BLEND); gl.useProgram(P.paper.p); gl.uniform1f(P.paper.u.uDpr, DPR);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function clearTarget(t) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.w, t.h);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+  const delTarget = t => { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); } };
+  function composite() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+    gl.disable(gl.BLEND); gl.useProgram(P.comp.p);
+    [grain, paper, live].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t.tex); });
+    gl.uniform1i(P.comp.u.uG, 0); gl.uniform1i(P.comp.u.uA, 1); gl.uniform1i(P.comp.u.uL, 2);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.activeTexture(gl.TEXTURE0);
   }
   function copyTo(src, dst) {               // dst null = screen
     gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.fb : null);
@@ -219,20 +248,22 @@
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     const next = makeTarget(cv.width, cv.height);
-    if (paper) { copyTo(paper, next); gl.deleteTexture(paper.tex); gl.deleteFramebuffer(paper.fb); }
-    else freshPaper(next);
+    if (paper) { copyTo(paper, next); delTarget(paper); }
+    else clearTarget(next);
     paper = next;
-    render(performance.now());
+    delTarget(grain); grain = makeTarget(cv.width, cv.height); drawGrain(grain);
+    delTarget(live); live = makeTarget(cv.width, cv.height);
+    full = true; render(performance.now());
   }
 
   /* ---------------- drops ---------------- */
   const drops = [];
   let hue = Math.random() * 360;
-  function pastel(h) {                      // pigment colour, applied as a multiply
+  function pastel(h) {                      // pigment, as optical density per channel
     const s = .62 + Math.random() * .22, l = .6 + Math.random() * .08;
     const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
     const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-    return [f(0), f(8), f(4)];
+    return [f(0), f(8), f(4)].map(c => -Math.log(Math.max(c, .03)));
   }
   function nextHue() { hue = (hue + 70 + Math.random() * 220) % 360; return hue; }
   const scale = () => Math.max(.55, Math.min(1.3, Math.min(W, H) / 820));
@@ -255,7 +286,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
     gl.viewport(0, 0, target ? target.w : cv.width, target ? target.h : cv.height);
     gl.useProgram(P.drop.p); gl.uniform2f(P.drop.u.uRes, W, H);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO);   // multiply: pigments mix like watercolour
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);   // pigment densities add up
   }
   const ease = x => 1 - Math.pow(1 - x, 3);
 
@@ -287,7 +318,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
     gl.viewport(0, 0, target ? target.w : cv.width, target ? target.h : cv.height);
     gl.useProgram(P.stroke.p);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.f.tex); gl.uniform1i(u.uF, 0);
     gl.uniform2f(u.uSize, st.f.w, st.f.h); gl.uniform2f(u.uRes, W, H);
     gl.uniform2f(u.uC, (st.x0 + st.x1) / 2, (st.y0 + st.y1) / 2);
@@ -302,12 +333,17 @@
     strokes.length = 0; pool.forEach(delField); pool.length = 0; cur = null;
   }
 
-  let raf = 0;
+  let raf = 0, full = true;
   function wake() { if (!raf) raf = requestAnimationFrame(render); }
   function render(now) {
     raf = 0;
     // bake finished drops into the paper so they never cost anything again
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;     // only redraw where ink is changing
+    const add = (a, b, c, e) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, e); };
+    const addD = d => add(d.x - d.rmax * 1.45, d.y - d.rmax * 1.45, d.x + d.rmax * 1.45, d.y + d.rmax * 1.45);
+    const addStroke = st => { if (st.x1 >= st.x0) add(st.x0, st.y0, st.x1, st.y1); };
     const done = drops.filter(d => now - d.t0 >= d.dur);
+    done.forEach(addD);
     if (done.length) {
       useDrop(paper);
       for (const d of done) drawDrop(d, d.rmax, 1);
@@ -315,16 +351,25 @@
     }
     for (let i = strokes.length - 1; i >= 0; i--) {
       const st = strokes[i];
-      if (st.rel && now - st.rel > 700 && now - st.t0 > 1800) { drawStroke(st, 1, paper); freeField(st.f); strokes.splice(i, 1); }
+      if (st.rel && now - st.rel > 700 && now - st.t0 > 1800) { addStroke(st); drawStroke(st, 1, paper); freeField(st.f); strokes.splice(i, 1); }
     }
-    copyTo(paper, null);
-    useDrop(null);
+    drops.forEach(addD); strokes.forEach(addStroke);
+    if (full) { x0 = 0; y0 = 0; x1 = W; y1 = H; full = false; }
+    if (x1 > x0) {
+      const sx = Math.max(0, Math.floor(x0 * DPR)), sy = Math.max(0, Math.floor(cv.height - y1 * DPR));
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(sx, sy, Math.min(cv.width, Math.ceil(x1 * DPR)) - sx, Math.min(cv.height, Math.ceil(cv.height - y0 * DPR)) - sy);
+    }
+    clearTarget(live);
+    useDrop(live);
     for (const d of drops) {
       const x = (now - d.t0) / d.dur;
       if (x <= 0) continue;
       drawDrop(d, d.rmax * (.06 + .94 * ease(x)), Math.min(1, x * 5));
     }
-    for (const st of strokes) drawStroke(st, strokeSpread(st, now), null);
+    for (const st of strokes) drawStroke(st, strokeSpread(st, now), live);
+    if (x1 > x0) composite();
+    gl.disable(gl.SCISSOR_TEST);
     if (drops.length || strokes.length) wake();   // idle page = no frames, no GPU work
   }
 
@@ -376,7 +421,7 @@
 
   document.getElementById('clear').addEventListener('click', () => {
     cv.style.opacity = 0;
-    setTimeout(() => { drops.length = 0; strokes.forEach(st => delField(st.f)); strokes.length = 0; cur = null; freshPaper(paper); render(performance.now()); cv.style.opacity = 1; seed(); }, 460);
+    setTimeout(() => { drops.length = 0; strokes.forEach(st => delField(st.f)); strokes.length = 0; cur = null; clearTarget(paper); full = true; render(performance.now()); cv.style.opacity = 1; seed(); }, 460);
   });
 
   // a wash of colour along the bottom on arrival, like ink settling on a page
