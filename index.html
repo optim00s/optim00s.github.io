@@ -3,395 +3,269 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b1020">
-<title>Sharaf Feyzullayev · AI / Machine Learning Engineer</title>
-<meta name="description" content="Sharaf Feyzullayev, AI / Machine Learning Engineer. I like understanding how systems work from the ground up, and building software that holds up in the real world.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5f1e8">
+<title>Sharaf Feyzullayev · coming soon</title>
+<meta name="description" content="Sharaf Feyzullayev's home on the internet. AI / Machine Learning Engineer. A real site is coming soon.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sharaf Feyzullayev · AI / Machine Learning Engineer">
-<meta property="og:description" content="I like understanding how systems work from the ground up, and building software that holds up in the real world.">
+<meta property="og:title" content="Sharaf Feyzullayev · coming soon">
+<meta property="og:description" content="AI / Machine Learning Engineer. I like understanding how systems work from the ground up, and building software that holds up in the real world.">
 <meta property="og:url" content="https://optim00s.github.io/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap">
 <style>
-  :root{
-    --bg:#0b1020; --text:#e7ecf7; --muted:#9aa6c4; --faint:#6b7794;
-    --teal:#2dd4bf; --indigo:#818cf8;
-    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    background:var(--bg); color:var(--text); font-family:var(--sans);
-    overflow:hidden; -webkit-font-smoothing:antialiased;
+    background:#f5f1e8; color:#141218; overflow:hidden;
+    font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   }
-  /* background layers */
-  .sky{position:fixed;inset:0;z-index:0;
-    background:
-      radial-gradient(60% 50% at 78% 38%, rgba(99,102,241,.16), transparent 70%),
-      radial-gradient(45% 40% at 12% 85%, rgba(45,212,191,.08), transparent 70%),
-      var(--bg);}
-  canvas#bg{position:fixed;inset:0;z-index:1;display:block}
-  .scan{position:fixed;inset:0;z-index:2;pointer-events:none;
-    background:repeating-linear-gradient(to bottom, rgba(255,255,255,.022) 0 1px, transparent 1px 3px);
-    mix-blend-mode:overlay}
-  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
-    background:radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3,6,16,.75) 100%)}
-
-  /* HUD */
-  .hud{position:fixed;inset:0;z-index:3;pointer-events:none;font-family:var(--mono);
-    font-size:11px;letter-spacing:.14em;color:rgba(154,166,196,.55);text-transform:uppercase}
-  .corner{position:absolute;width:26px;height:26px;border-color:rgba(45,212,191,.45);border-style:solid;border-width:0}
-  .c-tl{top:22px;left:22px;border-top-width:1px;border-left-width:1px}
-  .c-tr{top:22px;right:22px;border-top-width:1px;border-right-width:1px}
-  .c-bl{bottom:22px;left:22px;border-bottom-width:1px;border-left-width:1px}
-  .c-br{bottom:22px;right:22px;border-bottom-width:1px;border-right-width:1px}
-  .readout{position:absolute;bottom:30px;right:60px;display:flex;gap:18px;align-items:center}
-  .readout b{font-weight:500;color:rgba(45,212,191,.8)}
-  .tag{position:absolute;top:30px;right:60px}
-
-  /* hero */
-  main{position:relative;z-index:4;min-height:100vh;min-height:100svh;display:flex;align-items:center;
-    padding:72px clamp(24px,6vw,96px)}
-  .hero{position:relative;max-width:960px}
-  .hero h1{white-space:nowrap}
-  .hero::before{content:"";position:absolute;inset:-18% -14% -22% -20%;z-index:-1;pointer-events:none;
-    background:radial-gradient(closest-side, rgba(11,16,32,.78), rgba(11,16,32,.35) 60%, transparent)}
-  .status{display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:15px;color:var(--muted);
-    padding:11px 20px 11px 16px;border:1px solid rgba(129,140,248,.28);border-radius:999px;
-    background:rgba(17,24,50,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .dot{position:relative;flex:none;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
-  .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--teal);
-    animation:ping 2.2s cubic-bezier(.2,.6,.3,1) infinite}
-  @keyframes ping{0%{transform:scale(.4);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
-  h1{display:inline-block;margin-top:26px;font-weight:700;font-size:clamp(3rem,6.9vw,6.4rem);line-height:1.02;letter-spacing:-.035em;
-    background:linear-gradient(90deg,#e7ecf7 0%,#e7ecf7 44%,#a5f0e4 72%,#2dd4bf 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 28px rgba(45,212,191,.12))}
-  .role{margin-top:22px;font-family:var(--mono);font-size:clamp(1rem,1.6vw,1.2rem);color:var(--teal);letter-spacing:.01em;min-height:1.5em}
-  .caret{display:inline-block;width:.6em;height:1.1em;margin-left:4px;vertical-align:-.18em;background:var(--teal);
-    opacity:.85;animation:blink 1.05s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .tagline{margin-top:26px;font-size:clamp(1.1rem,1.9vw,1.42rem);line-height:1.6;color:var(--muted);max-width:36ch}
-
-  /* entrance */
-  .in{opacity:0;transform:translateY(16px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
-  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.5s}.d4{animation-delay:.7s}
-  @keyframes rise{to{opacity:1;transform:none}}
-
-  @media (max-width:760px){
-    .hud{font-size:10px}
-    .corner{width:18px;height:18px}
-    .c-tl,.c-tr{top:14px}.c-bl,.c-br{bottom:14px}
-    .c-tl,.c-bl{left:14px}.c-tr,.c-br{right:14px}
-    .tag{display:none}
-    .readout{right:auto;left:50%;transform:translateX(-50%);bottom:20px;white-space:nowrap}
-    .status{font-size:clamp(10px,3.05vw,12.5px);padding:8px 13px 8px 12px;gap:9px;white-space:nowrap;letter-spacing:-.01em}
-    .dot{width:7px;height:7px}
-    h1{margin-top:22px;font-size:clamp(2.6rem,12.5vw,3.4rem)}
-    .hero h1{white-space:normal}
-    main{align-items:flex-end;padding-bottom:max(84px,12svh)}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .in{animation:none;opacity:1;transform:none}
-    .dot::after,.caret{animation:none}
+  /* fallback wash when WebGL is unavailable */
+  body.nogl{background:
+    radial-gradient(40% 35% at 70% 30%, #f6c6dc 0, transparent 70%),
+    radial-gradient(45% 40% at 20% 90%, #c9d6f7 0, transparent 70%),
+    radial-gradient(40% 40% at 85% 85%, #d8c6f2 0, transparent 70%), #f5f1e8}
+  canvas#ink{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;
+    transition:opacity .45s ease}
+  .page{position:relative;z-index:1;min-height:100vh;min-height:100svh;pointer-events:none;
+    padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+  .page a,.page button{pointer-events:auto}
+  .page{text-shadow:0 0 4px #f5f1e8,0 0 10px rgba(245,241,232,.9)}
+  p{margin:0 0 1.15em;max-width:78ch}
+  a{color:#0000ee;text-decoration:underline;text-underline-offset:2px}
+  a:visited{color:#551a8b}
+  button.link{font:inherit;color:#0000ee;background:none;border:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .soon{position:fixed;left:clamp(14px,4vw,64px);bottom:clamp(18px,5vh,56px);z-index:1;pointer-events:none;
+    font:700 clamp(3.4rem,13vw,11.5rem)/.86 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.055em;color:#141218}
+  .copy{position:fixed;right:clamp(14px,3vw,40px);bottom:clamp(18px,5vh,56px);z-index:1;pointer-events:none;
+    font-size:13px;color:#4a4552}
+  @media (max-width:640px){
+    body{font-size:13px;line-height:1.55}
+    p{margin-bottom:1em}
+    br.wide{display:none}
+    .copy{bottom:auto;top:auto;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));font-size:11px}
+    .soon{bottom:calc(38px + env(safe-area-inset-bottom))}
   }
 </style>
 </head>
 <body>
-  <div class="sky" aria-hidden="true"></div>
-  <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="scan" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="hud" aria-hidden="true">
-    <span class="corner c-tl"></span><span class="corner c-tr"></span>
-    <span class="corner c-bl"></span><span class="corner c-br"></span>
-    <span class="tag">sys // online</span>
-    <div class="readout"><span>nodes <b id="nodes">160</b></span><span>utc <b id="clock">--:--:--</b></span></div>
-  </div>
+  <canvas id="ink" aria-hidden="true"></canvas>
 
-  <main>
-    <div class="hero">
-      <p class="status in d1"><span class="dot" aria-hidden="true"></span>Junior AI Engineer @ Datazen Solutions</p>
-      <h1 class="in d2">Sharaf Feyzullayev</h1>
-      <p class="role in d3" aria-label="AI / Machine Learning Engineer"><span id="role" aria-hidden="true">AI / Machine Learning Engineer</span><span class="caret" aria-hidden="true"></span></p>
-      <p class="tagline in d4">I like understanding how systems work from the ground up — and building software that holds up in the real world.</p>
-    </div>
+  <main class="page">
+    <p>Sharaf Feyzullayev's home on the internet. a real site is coming soon.</p>
+    <p>Junior AI Engineer @ Datazen Solutions<br>AI / Machine Learning Engineer</p>
+    <p>I like understanding how systems work from the ground up —<br class="wide"> and building software that holds up in the real world.</p>
+    <p>find me on <a href="https://github.com/optim00s">github</a> and <a href="https://www.linkedin.com/in/sharaf-feyzullayev">linkedin</a>.<br>
+       latest: <a href="https://alpha-fold-pinn.feyzullayevsharaf.cv">from protein folding to physics-informed neural networks</a>.</p>
+    <p id="hint">click anywhere to drop ink. <button class="link" id="clear" type="button">clear</button></p>
   </main>
+
+  <div class="soon" aria-hidden="true">coming<br>soon.</div>
+  <div class="copy">© <span id="yr">2026</span> Sharaf Feyzullayev</div>
 
 <script>
 (() => {
+  document.getElementById('yr').textContent = new Date().getFullYear();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('ink');
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'low-power' });
+  if (!gl) { document.body.classList.add('nogl'); document.getElementById('hint').hidden = true; return; }
 
-  /* ---------- UTC clock ---------- */
-  const clock = document.getElementById('clock');
-  const tick = () => { clock.textContent = new Date().toISOString().slice(11, 19); };
-  tick(); setInterval(tick, 1000);
+  /* ---------------- shaders ---------------- */
+  const NOISE = `
+    precision highp float;
+    float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+      return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
+    float fbm(vec2 p){ float s = 0., a = .5;
+      for (int i = 0; i < 5; i++){ s += a*noise(p); p = p*2.03 + vec2(17.1, 9.2); a *= .5; } return s; }
+    float fbm3(vec2 p){ float s = 0., a = .5;
+      for (int i = 0; i < 3; i++){ s += a*noise(p); p = p*2.03 + vec2(17.1, 9.2); a *= .5; } return s/.875; }`;
 
-  /* ---------- role "decode" ---------- */
-  const role = document.getElementById('role');
-  const finalText = role.textContent;
-  if (!reduce) {
-    const glyphs = '!<>-_\\/[]{}=+*^?#01ΔΣλ';
-    const t0 = performance.now() + 650, dur = 1300;
-    role.textContent = '';
-    const step = now => {
-      const p = Math.max(0, Math.min(1, (now - t0) / dur));
-      const done = Math.floor(p * finalText.length);
-      let s = finalText.slice(0, done);
-      if (now >= t0) for (let i = done; i < finalText.length; i++)
-        s += finalText[i] === ' ' ? ' ' : glyphs[(Math.random() * glyphs.length) | 0];
-      role.textContent = s;
-      if (p < 1) requestAnimationFrame(step); else role.textContent = finalText;
-    };
-    requestAnimationFrame(step);
+  // one quad per drop; draws the multiply factor of the ink
+  const VS_DROP = `
+    attribute vec2 a; uniform vec2 uC, uRes; uniform float uHalf; varying vec2 vP;
+    void main(){ vP = uC + a*uHalf; vec2 c = vP/uRes*2.-1.; gl_Position = vec4(c.x, -c.y, 0, 1); }`;
+  const FS_DROP = NOISE + `
+    uniform vec2 uC, uSeed; uniform float uR, uRmax, uFade, uRim, uInk; uniform vec3 uCol; varying vec2 vP;
+    void main(){
+      vec2 d = vP - uC; float r = length(d);
+      vec2 q = vP/uRmax*1.6 + uSeed;
+      vec2 w = vec2(fbm(q), fbm(q + 5.2));
+      float e = fbm(q*1.4 + w*1.7);                       // irregular outline
+      float grow = uR/uRmax;
+      float R = uR*(.7 + .58*e);
+      vec2 dir = d/max(r, 1e-3);
+      float fib = noise(dir*(17. + 5.*uSeed.x) + uSeed*9. + r/uRmax*1.4);
+      float fine = noise(dir*70. + uSeed*3.);
+      R += uRmax*(.15*pow(fib, 6.) + .018*fine)*smoothstep(.25, 1., grow);   // feathered fibres at the edge
+      float sd = r - R;                                   // < 0 inside
+      float inside = 1. - smoothstep(-1.4, 1.4, sd);
+      if (inside < .002) discard;
+      float depth = max(-sd, 0.);
+      float rim  = exp(-depth/(uRmax*.022));              // dark pooled edge
+      float halo = exp(-depth/(uRmax*.16));
+      float gran = fbm3(vP*.045 + uSeed*3.1);            // pigment granulation
+      float back = smoothstep(.5, .78, fbm3(q*2.3 + 9.)); // pale back-runs
+      float dens = uInk*(.2 + .34*halo)*(.72 + .56*gran)*(1. - .5*back*(1. - halo));
+      dens = clamp(dens*inside*uFade, 0., 1.);
+      vec3 c = mix(vec3(1.), uCol, dens) * mix(vec3(1.), uCol*uCol, clamp(rim*uRim*inside*uFade, 0., 1.));
+      gl_FragColor = vec4(c, 1.);
+    }`;
+  const VS_FULL = `attribute vec2 a; varying vec2 vUv; void main(){ vUv = a*.5+.5; gl_Position = vec4(a, 0, 1); }`;
+  const FS_COPY = `precision mediump float; uniform sampler2D uT; varying vec2 vUv; void main(){ gl_FragColor = texture2D(uT, vUv); }`;
+  const FS_PAPER = NOISE + `
+    uniform float uDpr; varying vec2 vUv;
+    void main(){
+      vec2 p = gl_FragCoord.xy/uDpr;
+      float g = fbm3(p*.55)*.55 + fbm3(p*.09)*.45;
+      float mott = fbm3(p*.004);
+      vec3 cream = vec3(.961, .945, .910);
+      gl_FragColor = vec4(cream*(.955 + .045*g)*(.985 + .03*mott), 1.);
+    }`;
+
+  function prog(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+    return { p, u };
   }
+  let P;
+  try { P = { drop: prog(VS_DROP, FS_DROP), copy: prog(VS_FULL, FS_COPY), paper: prog(VS_FULL, FS_PAPER) }; }
+  catch (e) { document.body.classList.add('nogl'); cv.remove(); document.getElementById('hint').hidden = true; return; }
 
-  /* ---------- canvas ---------- */
-  const cv = document.getElementById('bg'), ctx = cv.getContext('2d');
-  let W = 0, H = 0, DPR = 1, mobile = false;
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  const TEAL = [45, 212, 191], INDIGO = [129, 140, 248];
-  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  // stars
-  let stars = [];
-  function makeStars() {
-    const n = Math.min(420, Math.round(W * H / 4200));
-    stars = Array.from({ length: n }, () => ({
-      x: Math.random(), y: Math.random(), z: .2 + Math.random() * .8,
-      ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.6
-    }));
+  /* ---------------- paper (accumulated ink) ---------------- */
+  let W = 0, H = 0, DPR = 1, paper = null;
+  function makeTarget(w, h) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { tex, fb, w, h };
   }
-
-  // neural sphere (fibonacci lattice)
-  const N = 160, nodes = [], edges = [];
-  const ga = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
-    const k = .94 + Math.random() * .1;
-    nodes.push([Math.cos(th) * r * k, y * k, Math.sin(th) * r * k]);
+  function freshPaper(t) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, t.w, t.h);
+    gl.disable(gl.BLEND); gl.useProgram(P.paper.p); gl.uniform1f(P.paper.u.uDpr, DPR);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-    const d = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1], nodes[i][2] - nodes[j][2]);
-    if (d < .4) edges.push([i, j]);
-  }
-  const adj = nodes.map(() => []);
-  edges.forEach(([i, j], n) => { adj[i].push(n); adj[j].push(n); });
-  document.getElementById('nodes').textContent = N;
-  const pulses = [];
-  let pulseClock = 0;
-
-  // geometry that depends on viewport
-  let S = { cx: 0, cy: 0, R: 0, alpha: 1 }, horizon = 0;
-  function layout() {
-    mobile = W < 760;
-    if (mobile) S = { cx: W * .5, cy: H * .27, R: Math.min(W * .36, H * .2), alpha: .75 };
-    else S = { cx: W * .8, cy: H * .45, R: Math.min(W * .15, H * .3), alpha: 1 };
-    horizon = H * (mobile ? .8 : .74);
+  function copyTo(src, dst) {               // dst null = screen
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.fb : null);
+    gl.viewport(0, 0, dst ? dst.w : cv.width, dst ? dst.h : cv.height);
+    gl.disable(gl.BLEND); gl.useProgram(P.copy.p);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform1i(P.copy.u.uT, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.75);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    layout(); makeStars();
-  }
-  addEventListener('resize', resize);
-  addEventListener('pointermove', e => { mouse.tx = e.clientX / W - .5; mouse.ty = e.clientY / H - .5; }, { passive: true });
-
-  // 3D helpers
-  function rot(p, ay, ax) {
-    const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-    const x = p[0] * cy + p[2] * sy, z0 = -p[0] * sy + p[2] * cy;
-    const y = p[1] * cx - z0 * sx, z = p[1] * sx + z0 * cx;
-    return [x, y, z];
-  }
-  const CAM = 3.2;
-  function proj(p) {
-    const s = CAM / (CAM - p[2]);
-    return [S.cx + p[0] * S.R * s, S.cy + p[1] * S.R * s, Math.max(0, Math.min(1, (p[2] + 1) / 2)), s];
+    const next = makeTarget(cv.width, cv.height);
+    if (paper) { copyTo(paper, next); gl.deleteTexture(paper.tex); gl.deleteFramebuffer(paper.fb); }
+    else freshPaper(next);
+    paper = next;
+    render(performance.now());
   }
 
-  const rings = [
-    { tilt: 1.15, yaw: .4, r: 1.42, sp: .05, c: TEAL },
-    { tilt: -.75, yaw: -.9, r: 1.62, sp: -.035, c: INDIGO }
-  ];
-
-  // shooting streaks
-  let streak = null, nextStreak = 2.5;
-
-  let t = 0, last = performance.now();
-  function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    t += dt;
-    mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3);
-    mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
-    draw(dt);
-    requestAnimationFrame(frame);
+  /* ---------------- drops ---------------- */
+  const drops = [];
+  let hue = Math.random() * 360;
+  function pastel(h) {                      // pigment colour, applied as a multiply
+    const s = .62 + Math.random() * .22, l = .6 + Math.random() * .08;
+    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return [f(0), f(8), f(4)];
+  }
+  function nextHue() { hue = (hue + 70 + Math.random() * 220) % 360; return hue; }
+  const scale = () => Math.max(.55, Math.min(1.3, Math.min(W, H) / 820));
+  function addDrop(x, y, rmax, col, delay = 0) {
+    drops.push({ x, y, rmax, col, seed: [Math.random() * 100, Math.random() * 100],
+      t0: performance.now() + delay, dur: reduce ? 1 : 1300 + rmax * 6 });
+    wake();
   }
 
-  function draw(dt) {
-    ctx.clearRect(0, 0, W, H);
+  function drawDrop(d, R, fade) {
+    const u = P.drop.u;
+    gl.uniform2f(u.uC, d.x, d.y); gl.uniform1f(u.uHalf, d.rmax * 1.42);
+    gl.uniform2f(u.uSeed, d.seed[0], d.seed[1]);
+    gl.uniform1f(u.uR, R); gl.uniform1f(u.uRmax, d.rmax); gl.uniform1f(u.uFade, fade);
+    gl.uniform3f(u.uCol, d.col[0], d.col[1], d.col[2]);
+    gl.uniform1f(u.uRim, .85); gl.uniform1f(u.uInk, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function useDrop(target) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
+    gl.viewport(0, 0, target ? target.w : cv.width, target ? target.h : cv.height);
+    gl.useProgram(P.drop.p); gl.uniform2f(P.drop.u.uRes, W, H);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO);   // multiply: pigments mix like watercolour
+  }
+  const ease = x => 1 - Math.pow(1 - x, 3);
 
-    /* stars */
-    for (const s of stars) {
-      s.x -= dt * .004 * s.z; if (s.x < 0) s.x += 1;
-      const x = s.x * W - mouse.x * 30 * s.z, y = s.y * H - mouse.y * 20 * s.z;
-      const tw = .55 + .45 * Math.sin(t * s.sp + s.ph);
-      ctx.fillStyle = `rgba(214,224,255,${(.15 + .6 * s.z) * tw})`;
-      const r = .4 + s.z * 1.1;
-      ctx.fillRect(x, y, r, r);
+  let raf = 0;
+  function wake() { if (!raf) raf = requestAnimationFrame(render); }
+  function render(now) {
+    raf = 0;
+    // bake finished drops into the paper so they never cost anything again
+    const done = drops.filter(d => now - d.t0 >= d.dur);
+    if (done.length) {
+      useDrop(paper);
+      for (const d of done) drawDrop(d, d.rmax, 1);
+      for (const d of done) drops.splice(drops.indexOf(d), 1);
     }
-
-    /* shooting streak */
-    if (!reduce) {
-      nextStreak -= dt;
-      if (!streak && nextStreak <= 0) {
-        streak = { x: W * (.2 + Math.random() * .7), y: H * Math.random() * .35, a: 2.6 + Math.random() * .3, life: 0, len: 120 + Math.random() * 120 };
-        nextStreak = 4 + Math.random() * 5;
-      }
-      if (streak) {
-        streak.life += dt;
-        const p = streak.life / .9, v = 900;
-        const hx = streak.x + Math.cos(streak.a) * v * streak.life, hy = streak.y + Math.sin(streak.a) * v * streak.life;
-        const tx = hx - Math.cos(streak.a) * streak.len, ty = hy - Math.sin(streak.a) * streak.len;
-        const g = ctx.createLinearGradient(hx, hy, tx, ty);
-        const al = Math.sin(Math.min(1, p) * Math.PI) * .8;
-        g.addColorStop(0, `rgba(200,255,245,${al})`); g.addColorStop(1, 'rgba(200,255,245,0)');
-        ctx.strokeStyle = g; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
-        if (p >= 1) streak = null;
-      }
+    copyTo(paper, null);
+    useDrop(null);
+    for (const d of drops) {
+      const x = (now - d.t0) / d.dur;
+      if (x <= 0) continue;
+      drawDrop(d, d.rmax * (.06 + .94 * ease(x)), Math.min(1, x * 5));
     }
-
-    /* grid floor */
-    drawGrid();
-
-    /* sphere */
-    const ay = t * .14 + mouse.x * .6, ax = .38 + mouse.y * .3;
-    const P = nodes.map(n => proj(rot(n, ay, ax)));
-    const A = S.alpha;
-
-    // orbit rings: back half, then sphere, then front half
-    const ringPts = rings.map(rg => {
-      const pts = [];
-      for (let i = 0; i <= 96; i++) {
-        const a = i / 96 * Math.PI * 2;
-        let p = [Math.cos(a) * rg.r, 0, Math.sin(a) * rg.r];
-        p = rot(p, rg.yaw, rg.tilt); p = rot(p, ay * .35, ax * .5);
-        pts.push(proj(p));
-      }
-      return pts;
-    });
-    const drawRings = front => {
-      rings.forEach((rg, k) => {
-        const pts = ringPts[k];
-        for (let i = 0; i < 96; i++) {
-          const a = pts[i], b = pts[i + 1], d = (a[2] + b[2]) / 2;
-          if ((d > .5) !== front) continue;
-          ctx.strokeStyle = rgba(rg.c, (.08 + .32 * d) * A);
-          ctx.lineWidth = .8 + d * .6;
-          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-        }
-        const frac = (((t * rg.sp) % 1) + 1) % 1;
-        const sp = pts[Math.floor(frac * 96)];
-        if ((sp[2] > .5) === front) glow(sp[0], sp[1], 2.4, rg.c, .95 * A);
-      });
-    };
-    drawRings(false);
-
-    // edges
-    ctx.lineWidth = 1;
-    for (const [i, j] of edges) {
-      const a = P[i], b = P[j], d = (a[2] + b[2]) / 2;
-      ctx.strokeStyle = rgba(mix(INDIGO, TEAL, d), (.05 + .34 * d * d) * A);
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-    }
-    // nodes
-    for (const p of P) {
-      const d = p[2], c = mix(INDIGO, TEAL, d);
-      ctx.fillStyle = rgba(c, (.25 + .7 * d) * A);
-      ctx.beginPath(); ctx.arc(p[0], p[1], .7 + 1.6 * d * p[3], 0, 6.283); ctx.fill();
-    }
-    // signal pulses travelling along edges
-    if (!reduce) {
-      pulseClock -= dt;
-      while (pulseClock <= 0) {
-        if (pulses.length < 22) pulses.push({ e: (Math.random() * edges.length) | 0, u: 0, sp: .6 + Math.random() * 1.2, dir: Math.random() < .5 });
-        pulseClock += .09;
-      }
-    } else if (!pulses.length) {
-      for (let k = 0; k < 14; k++) pulses.push({ e: (Math.random() * edges.length) | 0, u: Math.random(), sp: 0, dir: true });
-    }
-    for (let k = pulses.length - 1; k >= 0; k--) {
-      const q = pulses[k]; q.u += dt * q.sp;
-      if (q.u >= 1) {
-        const [i, j] = edges[q.e], end = q.dir ? j : i;
-        const next = adj[end].filter(n => n !== q.e);
-        if (next.length && Math.random() < .7) {
-          q.e = next[(Math.random() * next.length) | 0]; q.dir = edges[q.e][0] === end; q.u = 0;
-        } else { pulses.splice(k, 1); continue; }
-      }
-      const [i, j] = edges[q.e], a = q.dir ? P[i] : P[j], b = q.dir ? P[j] : P[i];
-      const x = a[0] + (b[0] - a[0]) * q.u, y = a[1] + (b[1] - a[1]) * q.u, d = a[2] + (b[2] - a[2]) * q.u;
-      glow(x, y, 1.6 + d * 1.4, mix(INDIGO, TEAL, d), (.3 + .7 * d) * A);
-    }
-    drawRings(true);
-
-    // core glow
-    const cg = ctx.createRadialGradient(S.cx, S.cy, 0, S.cx, S.cy, S.R * 1.1);
-    cg.addColorStop(0, `rgba(45,212,191,${.07 * A})`); cg.addColorStop(1, 'rgba(45,212,191,0)');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(S.cx, S.cy, S.R * 1.1, 0, 6.283); ctx.fill();
+    if (drops.length) wake();              // idle page = no frames, no GPU work
   }
 
-  function glow(x, y, r, c, a) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
-    g.addColorStop(0, rgba(c, a * .55)); g.addColorStop(1, rgba(c, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 5, 0, 6.283); ctx.fill();
-    ctx.fillStyle = `rgba(235,255,252,${a})`; ctx.beginPath(); ctx.arc(x, y, r * .7, 0, 6.283); ctx.fill();
+  /* ---------------- input ---------------- */
+  cv.addEventListener('pointerdown', e => {
+    addDrop(e.clientX, e.clientY, (95 + Math.random() * 110) * scale(), pastel(nextHue()));
+  });
+
+  document.getElementById('clear').addEventListener('click', () => {
+    cv.style.opacity = 0;
+    setTimeout(() => { drops.length = 0; freshPaper(paper); render(performance.now()); cv.style.opacity = 1; seed(); }, 460);
+  });
+
+  // a wash of colour along the bottom on arrival, like ink settling on a page
+  function seed() {
+    const k = scale(), n = W < 640 ? 4 : 6;
+    for (let i = 0; i < n; i++) {
+      const x = W * (i + .2 + Math.random() * .6) / n;
+      const y = H * (.8 + Math.random() * .16);
+      addDrop(x, y, (150 + Math.random() * 90) * k, pastel(nextHue()), reduce ? 0 : 250 + i * 260);
+    }
+    addDrop(W * (.62 + Math.random() * .22), H * (.28 + Math.random() * .2), (130 + Math.random() * 60) * k,
+      pastel(nextHue()), reduce ? 0 : 250 + n * 260);
   }
 
-  function drawGrid() {
-    const vx = W * .5 - mouse.x * 60, hz = horizon, depth = H - hz;
-    // horizon glow
-    const hg = ctx.createLinearGradient(0, hz - 40, 0, hz + 40);
-    hg.addColorStop(0, 'rgba(45,212,191,0)'); hg.addColorStop(.5, 'rgba(45,212,191,.10)'); hg.addColorStop(1, 'rgba(45,212,191,0)');
-    ctx.fillStyle = hg; ctx.fillRect(0, hz - 40, W, 80);
-    const lg = ctx.createLinearGradient(0, 0, W, 0);
-    lg.addColorStop(0, 'rgba(45,212,191,0)'); lg.addColorStop(.5, 'rgba(45,212,191,.55)'); lg.addColorStop(1, 'rgba(45,212,191,0)');
-    ctx.fillStyle = lg; ctx.fillRect(0, hz, W, 1);
-
-    // vertical lines converging on the vanishing point
-    const vgrad = ctx.createLinearGradient(0, hz, 0, H);
-    vgrad.addColorStop(0, 'rgba(129,140,248,0)'); vgrad.addColorStop(1, 'rgba(129,140,248,.32)');
-    ctx.strokeStyle = vgrad; ctx.lineWidth = 1;
-    const gap = mobile ? 70 : 90, n = Math.ceil(W * 2.2 / gap);
-    ctx.beginPath();
-    for (let i = -n; i <= n; i++) {
-      ctx.moveTo(vx + i * gap * .06, hz);
-      ctx.lineTo(vx + i * gap * 1.6, H + 60);
-    }
-    ctx.stroke();
-
-    // horizontal lines moving toward the viewer
-    const K = 14, off = reduce ? .3 : (t * .35) % 1;
-    for (let k = 0; k < K; k++) {
-      const p = (k + off) / K, y = hz + depth * Math.pow(p, 2.6);
-      ctx.strokeStyle = `rgba(129,140,248,${.04 + .26 * p})`;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-  }
-
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
   resize();
-  if (reduce) { draw(0); addEventListener('resize', () => draw(0)); }
-  else requestAnimationFrame(frame);
+  seed();
 })();
 </script>
 </body>

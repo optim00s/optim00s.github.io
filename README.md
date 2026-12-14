@@ -2,10 +2,11 @@
 
 A clean, Jekyll-based personal portfolio with a dark/light theme.
 
-> **Current state:** the live site is a single landing page, `index.html`: the hero text over an animated sci-fi
-> canvas background (starfield, rotating neural sphere, perspective grid). It is plain HTML with no front matter,
-> so Jekyll serves it as is. The full portfolio (layouts, includes, `_data/`, `assets/css`, `assets/js`) is kept
-> in the repo for the upcoming portfolio rebuild; it is not used by the landing page.
+> **Current state:** the live site is a single "coming soon" page, `index.html`: plain text over a paper
+> background where every click drops a pastel watercolour ink blot (a WebGL shader, no libraries; finished blots
+> are baked into one texture, so an idle page does no work). It is plain HTML with no front matter, so Jekyll
+> serves it as is. The full portfolio (layouts, includes, `_data/`, `assets/css`, `assets/js`) is kept in the
+> repo for the upcoming portfolio rebuild; it is not used by the landing page.
 
 ## Local development
 
