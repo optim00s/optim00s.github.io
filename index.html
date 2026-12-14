@@ -1,118 +1,398 @@
----
-layout: default
-title: Sharaf Feyzullayev
-description: Personal portfolio of Sharaf Feyzullayev — AI / Machine Learning Engineer.
----
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1020">
+<title>Sharaf Feyzullayev · AI / Machine Learning Engineer</title>
+<meta name="description" content="Sharaf Feyzullayev, AI / Machine Learning Engineer. I like understanding how systems work from the ground up, and building software that holds up in the real world.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sharaf Feyzullayev · AI / Machine Learning Engineer">
+<meta property="og:description" content="I like understanding how systems work from the ground up, and building software that holds up in the real world.">
+<meta property="og:url" content="https://optim00s.github.io/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#0b1020; --text:#e7ecf7; --muted:#9aa6c4; --faint:#6b7794;
+    --teal:#2dd4bf; --indigo:#818cf8;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--text); font-family:var(--sans);
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  /* background layers */
+  .sky{position:fixed;inset:0;z-index:0;
+    background:
+      radial-gradient(60% 50% at 78% 38%, rgba(99,102,241,.16), transparent 70%),
+      radial-gradient(45% 40% at 12% 85%, rgba(45,212,191,.08), transparent 70%),
+      var(--bg);}
+  canvas#bg{position:fixed;inset:0;z-index:1;display:block}
+  .scan{position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,.022) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3,6,16,.75) 100%)}
 
-{%- assign info = site.data.info -%}
+  /* HUD */
+  .hud{position:fixed;inset:0;z-index:3;pointer-events:none;font-family:var(--mono);
+    font-size:11px;letter-spacing:.14em;color:rgba(154,166,196,.55);text-transform:uppercase}
+  .corner{position:absolute;width:26px;height:26px;border-color:rgba(45,212,191,.45);border-style:solid;border-width:0}
+  .c-tl{top:22px;left:22px;border-top-width:1px;border-left-width:1px}
+  .c-tr{top:22px;right:22px;border-top-width:1px;border-right-width:1px}
+  .c-bl{bottom:22px;left:22px;border-bottom-width:1px;border-left-width:1px}
+  .c-br{bottom:22px;right:22px;border-bottom-width:1px;border-right-width:1px}
+  .readout{position:absolute;bottom:30px;right:60px;display:flex;gap:18px;align-items:center}
+  .readout b{font-weight:500;color:rgba(45,212,191,.8)}
+  .tag{position:absolute;top:30px;right:60px}
 
-<section class="hero" id="top">
-  <div class="hero__inner">
-    <p class="status"><span class="status__dot" aria-hidden="true"></span>{{ info.status.text }}</p>
-    <h1 class="hero__name">{{ info.name }}</h1>
-    <p class="hero__title">{{ info.title }}</p>
-    <p class="hero__tagline">{{ info.tagline }}</p>
-    <div class="hero__actions">
-      {% include socials.html %}
+  /* hero */
+  main{position:relative;z-index:4;min-height:100vh;min-height:100svh;display:flex;align-items:center;
+    padding:72px clamp(24px,6vw,96px)}
+  .hero{position:relative;max-width:960px}
+  .hero h1{white-space:nowrap}
+  .hero::before{content:"";position:absolute;inset:-18% -14% -22% -20%;z-index:-1;pointer-events:none;
+    background:radial-gradient(closest-side, rgba(11,16,32,.78), rgba(11,16,32,.35) 60%, transparent)}
+  .status{display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:15px;color:var(--muted);
+    padding:11px 20px 11px 16px;border:1px solid rgba(129,140,248,.28);border-radius:999px;
+    background:rgba(17,24,50,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .dot{position:relative;flex:none;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+  .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--teal);
+    animation:ping 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+  @keyframes ping{0%{transform:scale(.4);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+  h1{display:inline-block;margin-top:26px;font-weight:700;font-size:clamp(3rem,6.9vw,6.4rem);line-height:1.02;letter-spacing:-.035em;
+    background:linear-gradient(90deg,#e7ecf7 0%,#e7ecf7 44%,#a5f0e4 72%,#2dd4bf 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 28px rgba(45,212,191,.12))}
+  .role{margin-top:22px;font-family:var(--mono);font-size:clamp(1rem,1.6vw,1.2rem);color:var(--teal);letter-spacing:.01em;min-height:1.5em}
+  .caret{display:inline-block;width:.6em;height:1.1em;margin-left:4px;vertical-align:-.18em;background:var(--teal);
+    opacity:.85;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .tagline{margin-top:26px;font-size:clamp(1.1rem,1.9vw,1.42rem);line-height:1.6;color:var(--muted);max-width:36ch}
+
+  /* entrance */
+  .in{opacity:0;transform:translateY(16px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+  .d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.5s}.d4{animation-delay:.7s}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  @media (max-width:760px){
+    .hud{font-size:10px}
+    .corner{width:18px;height:18px}
+    .c-tl,.c-tr{top:14px}.c-bl,.c-br{bottom:14px}
+    .c-tl,.c-bl{left:14px}.c-tr,.c-br{right:14px}
+    .tag{display:none}
+    .readout{right:auto;left:50%;transform:translateX(-50%);bottom:20px;white-space:nowrap}
+    .status{font-size:clamp(10px,3.05vw,12.5px);padding:8px 13px 8px 12px;gap:9px;white-space:nowrap;letter-spacing:-.01em}
+    .dot{width:7px;height:7px}
+    h1{margin-top:22px;font-size:clamp(2.6rem,12.5vw,3.4rem)}
+    .hero h1{white-space:normal}
+    main{align-items:flex-end;padding-bottom:max(84px,12svh)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .in{animation:none;opacity:1;transform:none}
+    .dot::after,.caret{animation:none}
+  }
+</style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="scan" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="hud" aria-hidden="true">
+    <span class="corner c-tl"></span><span class="corner c-tr"></span>
+    <span class="corner c-bl"></span><span class="corner c-br"></span>
+    <span class="tag">sys // online</span>
+    <div class="readout"><span>nodes <b id="nodes">160</b></span><span>utc <b id="clock">--:--:--</b></span></div>
+  </div>
+
+  <main>
+    <div class="hero">
+      <p class="status in d1"><span class="dot" aria-hidden="true"></span>Junior AI Engineer @ Datazen Solutions</p>
+      <h1 class="in d2">Sharaf Feyzullayev</h1>
+      <p class="role in d3" aria-label="AI / Machine Learning Engineer"><span id="role" aria-hidden="true">AI / Machine Learning Engineer</span><span class="caret" aria-hidden="true"></span></p>
+      <p class="tagline in d4">I like understanding how systems work from the ground up — and building software that holds up in the real world.</p>
     </div>
-  </div>
-  <ul class="stats" aria-label="Highlights">
-    {% for h in info.highlights %}
-    <li class="stat">
-      <span class="stat__value">{{ h.value }}</span>
-      <span class="stat__label">{{ h.label }}</span>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
+  </main>
 
-<section class="section" id="about">
-  <h2 class="section__title"><span class="section__idx">01</span> About</h2>
-  <div class="prose">
-    {% for para in info.biography %}<p>{{ para }}</p>{% endfor %}
-  </div>
-</section>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-<section class="section" id="experience">
-  <h2 class="section__title"><span class="section__idx">02</span> Experience</h2>
-  <ol class="timeline">
-    {% for e in site.data.experience %}
-    <li class="timeline__item{% if e.current %} is-current{% endif %}">
-      <div class="timeline__head">
-        <h3 class="timeline__title">{{ e.role }} <span class="at">@</span>
-          {% if e.org_url != "" %}<a href="{{ e.org_url }}" target="_blank" rel="noopener">{{ e.org }}</a>{% else %}{{ e.org }}{% endif %}
-        </h3>
-        <p class="timeline__meta">{{ e.period }} · {{ e.location }}</p>
-      </div>
-      <ul class="points">{% for pt in e.points %}<li>{{ pt }}</li>{% endfor %}</ul>
-    </li>
-    {% endfor %}
-  </ol>
-</section>
+  /* ---------- UTC clock ---------- */
+  const clock = document.getElementById('clock');
+  const tick = () => { clock.textContent = new Date().toISOString().slice(11, 19); };
+  tick(); setInterval(tick, 1000);
 
-<section class="section" id="projects">
-  <h2 class="section__title"><span class="section__idx">03</span> Projects</h2>
-  <div class="cards">
-    {% for p in site.data.projects %}
-    <article class="card{% if p.featured %} card--featured{% endif %}">
-      <header class="card__head">
-        <h3 class="card__title">
-          <a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}<svg class="arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg></a>
-        </h3>
-        <span class="card__date">{{ p.date }}</span>
-      </header>
-      <p class="card__summary">{{ p.summary }}</p>
-      <ul class="chips chips--small">{% for s in p.stack %}<li>{{ s }}</li>{% endfor %}</ul>
-      <details class="card__details">
-        <summary>Details</summary>
-        <ul class="points">{% for pt in p.points %}<li>{{ pt }}</li>{% endfor %}</ul>
-      </details>
-    </article>
-    {% endfor %}
-  </div>
-</section>
+  /* ---------- role "decode" ---------- */
+  const role = document.getElementById('role');
+  const finalText = role.textContent;
+  if (!reduce) {
+    const glyphs = '!<>-_\\/[]{}=+*^?#01ΔΣλ';
+    const t0 = performance.now() + 650, dur = 1300;
+    role.textContent = '';
+    const step = now => {
+      const p = Math.max(0, Math.min(1, (now - t0) / dur));
+      const done = Math.floor(p * finalText.length);
+      let s = finalText.slice(0, done);
+      if (now >= t0) for (let i = done; i < finalText.length; i++)
+        s += finalText[i] === ' ' ? ' ' : glyphs[(Math.random() * glyphs.length) | 0];
+      role.textContent = s;
+      if (p < 1) requestAnimationFrame(step); else role.textContent = finalText;
+    };
+    requestAnimationFrame(step);
+  }
 
-<section class="section" id="education">
-  <h2 class="section__title"><span class="section__idx">04</span> Education</h2>
-  <ol class="timeline">
-    {% for ed in site.data.education %}
-    <li class="timeline__item{% if ed.current %} is-current{% endif %}">
-      <div class="timeline__head">
-        <h3 class="timeline__title"><a href="{{ ed.url }}" target="_blank" rel="noopener">{{ ed.school }}</a></h3>
-        <p class="timeline__meta">{{ ed.period }} · {{ ed.location }}</p>
-      </div>
-      <p class="timeline__sub">{{ ed.degree }}</p>
-      {% if ed.badge %}<p><span class="badge">{{ ed.badge }}</span></p>{% endif %}
-      {% if ed.points %}<ul class="points">{% for pt in ed.points %}<li>{{ pt }}</li>{% endfor %}</ul>{% endif %}
-    </li>
-    {% endfor %}
-  </ol>
-</section>
+  /* ---------- canvas ---------- */
+  const cv = document.getElementById('bg'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, mobile = false;
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  const TEAL = [45, 212, 191], INDIGO = [129, 140, 248];
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-<section class="section" id="skills">
-  <h2 class="section__title"><span class="section__idx">05</span> Technical Skills</h2>
-  <dl class="skills">
-    {% for g in site.data.skills.skills %}
-    <div class="skills__row">
-      <dt>{{ g.group }}</dt>
-      <dd><ul class="chips">{% for i in g.items %}<li>{{ i }}</li>{% endfor %}</ul></dd>
-    </div>
-    {% endfor %}
-  </dl>
-</section>
+  // stars
+  let stars = [];
+  function makeStars() {
+    const n = Math.min(420, Math.round(W * H / 4200));
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random(), y: Math.random(), z: .2 + Math.random() * .8,
+      ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.6
+    }));
+  }
 
-<section class="section" id="coursework">
-  <h2 class="section__title"><span class="section__idx">06</span> Relevant Coursework</h2>
-  <ul class="chips chips--wrap">
-    {% for c in site.data.skills.coursework %}<li>{{ c }}</li>{% endfor %}
-  </ul>
-</section>
+  // neural sphere (fibonacci lattice)
+  const N = 160, nodes = [], edges = [];
+  const ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
+    const k = .94 + Math.random() * .1;
+    nodes.push([Math.cos(th) * r * k, y * k, Math.sin(th) * r * k]);
+  }
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+    const d = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1], nodes[i][2] - nodes[j][2]);
+    if (d < .4) edges.push([i, j]);
+  }
+  const adj = nodes.map(() => []);
+  edges.forEach(([i, j], n) => { adj[i].push(n); adj[j].push(n); });
+  document.getElementById('nodes').textContent = N;
+  const pulses = [];
+  let pulseClock = 0;
 
-<section class="section" id="languages">
-  <h2 class="section__title"><span class="section__idx">07</span> Languages</h2>
-  <ul class="langs">
-    {% for l in site.data.skills.languages %}
-    <li><strong>{{ l.name }}</strong><span>{{ l.level }}</span></li>
-    {% endfor %}
-  </ul>
-</section>
+  // geometry that depends on viewport
+  let S = { cx: 0, cy: 0, R: 0, alpha: 1 }, horizon = 0;
+  function layout() {
+    mobile = W < 760;
+    if (mobile) S = { cx: W * .5, cy: H * .27, R: Math.min(W * .36, H * .2), alpha: .75 };
+    else S = { cx: W * .8, cy: H * .45, R: Math.min(W * .15, H * .3), alpha: 1 };
+    horizon = H * (mobile ? .8 : .74);
+  }
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    layout(); makeStars();
+  }
+  addEventListener('resize', resize);
+  addEventListener('pointermove', e => { mouse.tx = e.clientX / W - .5; mouse.ty = e.clientY / H - .5; }, { passive: true });
+
+  // 3D helpers
+  function rot(p, ay, ax) {
+    const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+    const x = p[0] * cy + p[2] * sy, z0 = -p[0] * sy + p[2] * cy;
+    const y = p[1] * cx - z0 * sx, z = p[1] * sx + z0 * cx;
+    return [x, y, z];
+  }
+  const CAM = 3.2;
+  function proj(p) {
+    const s = CAM / (CAM - p[2]);
+    return [S.cx + p[0] * S.R * s, S.cy + p[1] * S.R * s, Math.max(0, Math.min(1, (p[2] + 1) / 2)), s];
+  }
+
+  const rings = [
+    { tilt: 1.15, yaw: .4, r: 1.42, sp: .05, c: TEAL },
+    { tilt: -.75, yaw: -.9, r: 1.62, sp: -.035, c: INDIGO }
+  ];
+
+  // shooting streaks
+  let streak = null, nextStreak = 2.5;
+
+  let t = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    t += dt;
+    mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3);
+    mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
+    draw(dt);
+    requestAnimationFrame(frame);
+  }
+
+  function draw(dt) {
+    ctx.clearRect(0, 0, W, H);
+
+    /* stars */
+    for (const s of stars) {
+      s.x -= dt * .004 * s.z; if (s.x < 0) s.x += 1;
+      const x = s.x * W - mouse.x * 30 * s.z, y = s.y * H - mouse.y * 20 * s.z;
+      const tw = .55 + .45 * Math.sin(t * s.sp + s.ph);
+      ctx.fillStyle = `rgba(214,224,255,${(.15 + .6 * s.z) * tw})`;
+      const r = .4 + s.z * 1.1;
+      ctx.fillRect(x, y, r, r);
+    }
+
+    /* shooting streak */
+    if (!reduce) {
+      nextStreak -= dt;
+      if (!streak && nextStreak <= 0) {
+        streak = { x: W * (.2 + Math.random() * .7), y: H * Math.random() * .35, a: 2.6 + Math.random() * .3, life: 0, len: 120 + Math.random() * 120 };
+        nextStreak = 4 + Math.random() * 5;
+      }
+      if (streak) {
+        streak.life += dt;
+        const p = streak.life / .9, v = 900;
+        const hx = streak.x + Math.cos(streak.a) * v * streak.life, hy = streak.y + Math.sin(streak.a) * v * streak.life;
+        const tx = hx - Math.cos(streak.a) * streak.len, ty = hy - Math.sin(streak.a) * streak.len;
+        const g = ctx.createLinearGradient(hx, hy, tx, ty);
+        const al = Math.sin(Math.min(1, p) * Math.PI) * .8;
+        g.addColorStop(0, `rgba(200,255,245,${al})`); g.addColorStop(1, 'rgba(200,255,245,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+        if (p >= 1) streak = null;
+      }
+    }
+
+    /* grid floor */
+    drawGrid();
+
+    /* sphere */
+    const ay = t * .14 + mouse.x * .6, ax = .38 + mouse.y * .3;
+    const P = nodes.map(n => proj(rot(n, ay, ax)));
+    const A = S.alpha;
+
+    // orbit rings: back half, then sphere, then front half
+    const ringPts = rings.map(rg => {
+      const pts = [];
+      for (let i = 0; i <= 96; i++) {
+        const a = i / 96 * Math.PI * 2;
+        let p = [Math.cos(a) * rg.r, 0, Math.sin(a) * rg.r];
+        p = rot(p, rg.yaw, rg.tilt); p = rot(p, ay * .35, ax * .5);
+        pts.push(proj(p));
+      }
+      return pts;
+    });
+    const drawRings = front => {
+      rings.forEach((rg, k) => {
+        const pts = ringPts[k];
+        for (let i = 0; i < 96; i++) {
+          const a = pts[i], b = pts[i + 1], d = (a[2] + b[2]) / 2;
+          if ((d > .5) !== front) continue;
+          ctx.strokeStyle = rgba(rg.c, (.08 + .32 * d) * A);
+          ctx.lineWidth = .8 + d * .6;
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        }
+        const frac = (((t * rg.sp) % 1) + 1) % 1;
+        const sp = pts[Math.floor(frac * 96)];
+        if ((sp[2] > .5) === front) glow(sp[0], sp[1], 2.4, rg.c, .95 * A);
+      });
+    };
+    drawRings(false);
+
+    // edges
+    ctx.lineWidth = 1;
+    for (const [i, j] of edges) {
+      const a = P[i], b = P[j], d = (a[2] + b[2]) / 2;
+      ctx.strokeStyle = rgba(mix(INDIGO, TEAL, d), (.05 + .34 * d * d) * A);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    // nodes
+    for (const p of P) {
+      const d = p[2], c = mix(INDIGO, TEAL, d);
+      ctx.fillStyle = rgba(c, (.25 + .7 * d) * A);
+      ctx.beginPath(); ctx.arc(p[0], p[1], .7 + 1.6 * d * p[3], 0, 6.283); ctx.fill();
+    }
+    // signal pulses travelling along edges
+    if (!reduce) {
+      pulseClock -= dt;
+      while (pulseClock <= 0) {
+        if (pulses.length < 22) pulses.push({ e: (Math.random() * edges.length) | 0, u: 0, sp: .6 + Math.random() * 1.2, dir: Math.random() < .5 });
+        pulseClock += .09;
+      }
+    } else if (!pulses.length) {
+      for (let k = 0; k < 14; k++) pulses.push({ e: (Math.random() * edges.length) | 0, u: Math.random(), sp: 0, dir: true });
+    }
+    for (let k = pulses.length - 1; k >= 0; k--) {
+      const q = pulses[k]; q.u += dt * q.sp;
+      if (q.u >= 1) {
+        const [i, j] = edges[q.e], end = q.dir ? j : i;
+        const next = adj[end].filter(n => n !== q.e);
+        if (next.length && Math.random() < .7) {
+          q.e = next[(Math.random() * next.length) | 0]; q.dir = edges[q.e][0] === end; q.u = 0;
+        } else { pulses.splice(k, 1); continue; }
+      }
+      const [i, j] = edges[q.e], a = q.dir ? P[i] : P[j], b = q.dir ? P[j] : P[i];
+      const x = a[0] + (b[0] - a[0]) * q.u, y = a[1] + (b[1] - a[1]) * q.u, d = a[2] + (b[2] - a[2]) * q.u;
+      glow(x, y, 1.6 + d * 1.4, mix(INDIGO, TEAL, d), (.3 + .7 * d) * A);
+    }
+    drawRings(true);
+
+    // core glow
+    const cg = ctx.createRadialGradient(S.cx, S.cy, 0, S.cx, S.cy, S.R * 1.1);
+    cg.addColorStop(0, `rgba(45,212,191,${.07 * A})`); cg.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(S.cx, S.cy, S.R * 1.1, 0, 6.283); ctx.fill();
+  }
+
+  function glow(x, y, r, c, a) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
+    g.addColorStop(0, rgba(c, a * .55)); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = `rgba(235,255,252,${a})`; ctx.beginPath(); ctx.arc(x, y, r * .7, 0, 6.283); ctx.fill();
+  }
+
+  function drawGrid() {
+    const vx = W * .5 - mouse.x * 60, hz = horizon, depth = H - hz;
+    // horizon glow
+    const hg = ctx.createLinearGradient(0, hz - 40, 0, hz + 40);
+    hg.addColorStop(0, 'rgba(45,212,191,0)'); hg.addColorStop(.5, 'rgba(45,212,191,.10)'); hg.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = hg; ctx.fillRect(0, hz - 40, W, 80);
+    const lg = ctx.createLinearGradient(0, 0, W, 0);
+    lg.addColorStop(0, 'rgba(45,212,191,0)'); lg.addColorStop(.5, 'rgba(45,212,191,.55)'); lg.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = lg; ctx.fillRect(0, hz, W, 1);
+
+    // vertical lines converging on the vanishing point
+    const vgrad = ctx.createLinearGradient(0, hz, 0, H);
+    vgrad.addColorStop(0, 'rgba(129,140,248,0)'); vgrad.addColorStop(1, 'rgba(129,140,248,.32)');
+    ctx.strokeStyle = vgrad; ctx.lineWidth = 1;
+    const gap = mobile ? 70 : 90, n = Math.ceil(W * 2.2 / gap);
+    ctx.beginPath();
+    for (let i = -n; i <= n; i++) {
+      ctx.moveTo(vx + i * gap * .06, hz);
+      ctx.lineTo(vx + i * gap * 1.6, H + 60);
+    }
+    ctx.stroke();
+
+    // horizontal lines moving toward the viewer
+    const K = 14, off = reduce ? .3 : (t * .35) % 1;
+    for (let k = 0; k < K; k++) {
+      const p = (k + off) / K, y = hz + depth * Math.pow(p, 2.6);
+      ctx.strokeStyle = `rgba(129,140,248,${.04 + .26 * p})`;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+  }
+
+  resize();
+  if (reduce) { draw(0); addEventListener('resize', () => draw(0)); }
+  else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
