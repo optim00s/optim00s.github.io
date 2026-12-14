@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   body{
     background:#f5f1e8; color:#141218; overflow:hidden;
     font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
@@ -30,7 +30,7 @@
     radial-gradient(40% 40% at 85% 85%, #d8c6f2 0, transparent 70%), #f5f1e8}
   canvas#ink{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;
     transition:opacity .45s ease}
-  .page{position:relative;z-index:1;min-height:100vh;min-height:100svh;pointer-events:none;
+  .page{position:relative;z-index:1;min-height:100vh;min-height:100svh;pointer-events:none;overflow:hidden;user-select:none;
     padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
   .page a,.page button{pointer-events:auto}
   .page{text-shadow:0 0 4px #f5f1e8,0 0 10px rgba(245,241,232,.9)}
@@ -60,7 +60,7 @@
     <p>I like understanding how systems work from the ground up —<br class="wide"> and building software that holds up in the real world.</p>
     <p>find me on <a href="https://github.com/optim00s">github</a> and <a href="https://www.linkedin.com/in/sharaf-feyzullayev">linkedin</a>.<br>
        latest: <a href="https://alpha-fold-pinn.feyzullayevsharaf.cv">from protein folding to physics-informed neural networks</a>.</p>
-    <p id="hint">click anywhere to drop ink. <button class="link" id="clear" type="button">clear</button></p>
+    <p id="hint">click or drag anywhere to drop ink. <button class="link" id="clear" type="button">clear</button></p>
   </main>
 
   <div class="soon" aria-hidden="true">coming<br>soon.</div>
@@ -127,6 +127,44 @@
       gl_FragColor = vec4(cream*(.955 + .045*g)*(.985 + .03*mott), 1.);
     }`;
 
+  // strokes: segments are written into a distance field with MAX blending (a smooth union),
+  // then one pass turns the whole field into ink, so a stroke has a single outline and rim
+  const VS_RECT = `
+    attribute vec2 a; uniform vec2 uC, uHalf, uRes; varying vec2 vP;
+    void main(){ vP = uC + a*uHalf; vec2 c = vP/uRes*2.-1.; gl_Position = vec4(c.x, -c.y, 0, 1); }`;
+  const FS_SEG = `
+    precision highp float;
+    uniform vec2 uA, uB; uniform float uRa, uRb; varying vec2 vP;
+    void main(){
+      vec2 pa = vP - uA, ba = uB - uA;
+      float h = clamp(dot(pa, ba)/max(dot(ba, ba), 1e-4), 0., 1.);
+      float d = length(pa - ba*h), rad = mix(uRa, uRb, h);
+      gl_FragColor = vec4(clamp(1. - d/(rad*1.6), 0., 1.), 0., 0., 1.);
+    }`;
+  const FS_STROKE = NOISE + `
+    uniform sampler2D uF; uniform vec2 uSize, uSeed; uniform float uRref, uSpread; uniform vec3 uCol; varying vec2 vP;
+    void main(){
+      float s = texture2D(uF, gl_FragCoord.xy/uSize).r;
+      if (s < .004) discard;
+      vec2 q = vP/(uRref*3.) + uSeed;
+      float e = fbm3(q + fbm3(q*.7 + 3.1)*1.8);
+      float fib = noise(vP*vec2(.35, .29) + uSeed*7.);
+      float thr = .375 - .2*uSpread + (e - .5)*.55 - .24*pow(fib, 4.)*uSpread;
+      thr = max(thr, .06);
+      float sd = (thr - s)*uRref*1.6;                     // px, < 0 inside
+      float inside = 1. - smoothstep(-1.3, 1.3, sd);
+      if (inside < .002) discard;
+      float depth = max(-sd, 0.);
+      float rim  = exp(-depth/(uRref*.09));
+      float halo = exp(-depth/(uRref*.55));
+      float gran = fbm3(vP*.045 + uSeed*3.1);
+      float back = smoothstep(.5, .78, fbm3(q*2.1 + 9.));
+      float dens = (.2 + .34*halo)*(.72 + .56*gran)*(1. - .5*back*(1. - halo));
+      dens = clamp(dens*inside, 0., 1.);
+      vec3 c = mix(vec3(1.), uCol, dens) * mix(vec3(1.), uCol*uCol, clamp(rim*.85*inside, 0., 1.));
+      gl_FragColor = vec4(c, 1.);
+    }`;
+
   function prog(vs, fs) {
     const p = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -140,9 +178,11 @@
     return { p, u };
   }
   let P;
-  try { P = { drop: prog(VS_DROP, FS_DROP), copy: prog(VS_FULL, FS_COPY), paper: prog(VS_FULL, FS_PAPER) }; }
+  try { P = { drop: prog(VS_DROP, FS_DROP), copy: prog(VS_FULL, FS_COPY), paper: prog(VS_FULL, FS_PAPER),
+          seg: prog(VS_RECT, FS_SEG), stroke: prog(VS_RECT, FS_STROKE) };  }
   catch (e) { document.body.classList.add('nogl'); cv.remove(); document.getElementById('hint').hidden = true; return; }
 
+  const MINMAX = gl.getExtension('EXT_blend_minmax');   // needed for strokes; clicks work without it
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -174,6 +214,7 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function resize() {
+    if (paper) bakeAllStrokes();
     DPR = Math.min(window.devicePixelRatio || 1, 1.75);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
@@ -218,6 +259,49 @@
   }
   const ease = x => 1 - Math.pow(1 - x, 3);
 
+  const strokes = [], pool = [];
+  const delField = f => { gl.deleteTexture(f.tex); gl.deleteFramebuffer(f.fb); };
+  function getField() {
+    const f = pool.pop() || makeTarget(cv.width, cv.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.viewport(0, 0, f.w, f.h);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    return f;
+  }
+  function freeField(f) { if (f.w === cv.width && f.h === cv.height && pool.length < 3) pool.push(f); else delField(f); }
+  function drawSeg(st, ax, ay, ar, bx, by, br) {
+    const u = P.seg.u, m = Math.max(ar, br) * 1.6 + 3;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, st.f.fb); gl.viewport(0, 0, st.f.w, st.f.h);
+    gl.useProgram(P.seg.p);
+    gl.enable(gl.BLEND); gl.blendEquation(MINMAX.MAX_EXT); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uC, (ax + bx) / 2, (ay + by) / 2);
+    gl.uniform2f(u.uHalf, Math.abs(bx - ax) / 2 + m, Math.abs(by - ay) / 2 + m);
+    gl.uniform2f(u.uA, ax, ay); gl.uniform2f(u.uB, bx, by); gl.uniform1f(u.uRa, ar); gl.uniform1f(u.uRb, br);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.blendEquation(gl.FUNC_ADD);
+    st.x0 = Math.min(st.x0, ax - m, bx - m); st.x1 = Math.max(st.x1, ax + m, bx + m);
+    st.y0 = Math.min(st.y0, ay - m, by - m); st.y1 = Math.max(st.y1, ay + m, by + m);
+  }
+  function drawStroke(st, spread, target) {
+    if (st.x1 < st.x0) return;
+    const u = P.stroke.u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
+    gl.viewport(0, 0, target ? target.w : cv.width, target ? target.h : cv.height);
+    gl.useProgram(P.stroke.p);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.f.tex); gl.uniform1i(u.uF, 0);
+    gl.uniform2f(u.uSize, st.f.w, st.f.h); gl.uniform2f(u.uRes, W, H);
+    gl.uniform2f(u.uC, (st.x0 + st.x1) / 2, (st.y0 + st.y1) / 2);
+    gl.uniform2f(u.uHalf, (st.x1 - st.x0) / 2, (st.y1 - st.y0) / 2);
+    gl.uniform2f(u.uSeed, st.seed[0], st.seed[1]); gl.uniform1f(u.uRref, st.rref);
+    gl.uniform1f(u.uSpread, spread); gl.uniform3f(u.uCol, st.col[0], st.col[1], st.col[2]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  const strokeSpread = (st, now) => reduce ? 1 : ease(Math.min(1, (now - st.t0) / 1800));
+  function bakeAllStrokes() {
+    for (const st of strokes) { drawStroke(st, 1, paper); delField(st.f); }
+    strokes.length = 0; pool.forEach(delField); pool.length = 0; cur = null;
+  }
+
   let raf = 0;
   function wake() { if (!raf) raf = requestAnimationFrame(render); }
   function render(now) {
@@ -229,6 +313,10 @@
       for (const d of done) drawDrop(d, d.rmax, 1);
       for (const d of done) drops.splice(drops.indexOf(d), 1);
     }
+    for (let i = strokes.length - 1; i >= 0; i--) {
+      const st = strokes[i];
+      if (st.rel && now - st.rel > 700 && now - st.t0 > 1800) { drawStroke(st, 1, paper); freeField(st.f); strokes.splice(i, 1); }
+    }
     copyTo(paper, null);
     useDrop(null);
     for (const d of drops) {
@@ -236,17 +324,59 @@
       if (x <= 0) continue;
       drawDrop(d, d.rmax * (.06 + .94 * ease(x)), Math.min(1, x * 5));
     }
-    if (drops.length) wake();              // idle page = no frames, no GPU work
+    for (const st of strokes) drawStroke(st, strokeSpread(st, now), null);
+    if (drops.length || strokes.length) wake();   // idle page = no frames, no GPU work
   }
 
   /* ---------------- input ---------------- */
+  let cur = null;
+  const wob = Array.from({ length: 64 }, () => Math.random());
+  const wobble = t => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f);
+    return wob[i & 63] + (wob[(i + 1) & 63] - wob[i & 63]) * u; };
   cv.addEventListener('pointerdown', e => {
-    addDrop(e.clientX, e.clientY, (95 + Math.random() * 110) * scale(), pastel(nextHue()));
+    if (cur) endStroke();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    const col = pastel(nextHue());
+    addDrop(e.clientX, e.clientY, (95 + Math.random() * 110) * scale(), col);
+    cur = { id: e.pointerId, col, x0: e.clientX, y0: e.clientY, st: null };
   });
+  cv.addEventListener('pointermove', e => {
+    if (!cur || e.pointerId !== cur.id || !MINMAX) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of (evs.length ? evs : [e])) feed(ev.clientX, ev.clientY, ev.timeStamp, .5);
+    wake();
+  });
+  function feed(x, y, ts, follow) {
+    const k = scale();
+    if (!cur.st) {
+      if (Math.hypot(x - cur.x0, y - cur.y0) < 10 * k) return;
+      const rb = (20 + Math.random() * 10) * k;
+      cur.st = { f: getField(), col: cur.col, seed: [Math.random() * 100, Math.random() * 100], rref: rb,
+        t0: performance.now(), rel: 0, x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+      strokes.push(cur.st);
+      Object.assign(cur, { sx: cur.x0, sy: cur.y0, r: rb * 1.2, lt: ts, arc: Math.random() * 64 });
+    }
+    // light smoothing on position, and width that thins with speed like a real brush
+    const nx = cur.sx + (x - cur.sx) * follow, ny = cur.sy + (y - cur.sy) * follow;
+    const dist = Math.hypot(nx - cur.sx, ny - cur.sy);
+    if (dist < 1.2) return;
+    const v = dist / Math.max(1, ts - cur.lt);
+    cur.arc += dist / (cur.st.rref * 3.2);
+    const want = cur.st.rref * Math.max(.5, Math.min(1.25, 1.3 - v * .35)) * (.62 + .7 * wobble(cur.arc));
+    const nr = cur.r + (want - cur.r) * .25;
+    drawSeg(cur.st, cur.sx, cur.sy, cur.r, nx, ny, nr);
+    Object.assign(cur, { sx: nx, sy: ny, r: nr, lt: ts });
+  }
+  function endStroke(e) {
+    if (cur && cur.st && e && e.clientX !== undefined) feed(e.clientX, e.clientY, e.timeStamp, 1);
+    if (cur && cur.st) { cur.st.rel = performance.now(); wake(); }
+    cur = null;
+  }
+  cv.addEventListener('pointerup', endStroke); cv.addEventListener('pointercancel', () => endStroke());
 
   document.getElementById('clear').addEventListener('click', () => {
     cv.style.opacity = 0;
-    setTimeout(() => { drops.length = 0; freshPaper(paper); render(performance.now()); cv.style.opacity = 1; seed(); }, 460);
+    setTimeout(() => { drops.length = 0; strokes.forEach(st => delField(st.f)); strokes.length = 0; cur = null; freshPaper(paper); render(performance.now()); cv.style.opacity = 1; seed(); }, 460);
   });
 
   // a wash of colour along the bottom on arrival, like ink settling on a page
